@@ -1,0 +1,22 @@
+{
+  "points": 0,
+  "prestige": 0,
+  "tasks": [],
+  "rewards": [
+    {"name": "Istirahat 15 menit", "cost": 100},
+    {"name": "Main game 15 menit", "cost": 150},
+    {"name": "Snack spesial", "cost": 200}
+  ],
+  "settings": {
+    "focus_min": 25,
+    "short_break_min": 5,
+    "long_break_min": 15,
+    "sessions_until_long_break": 4,
+    "dark_mode": false,
+    "focus_multiplier": 2,
+    "break_multiplier": 3
+  },
+  "history": [],
+  "overview_pin": "1234",
+  "penalty_points": 5
+}
