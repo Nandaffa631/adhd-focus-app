@@ -1,0 +1,136 @@
+ADHD Focus App adalah aplikasi desktop berbasis Python + PyQt5 yang dirancang untuk membantu pengguna—khususnya
+individu dengan ADHD—menjaga fokus, mengatur tugas, dan mengelola sesi belajar melalui kombinasi timer terstruktur, sistem reward,
+serta mekanisme anti-distraksi (hardlock).
+
+Aplikasi ini bersifat modular, terbuka untuk pengembangan, dan dapat dikompilasi menjadi standalone executable (.exe)
+menggunakan PyInstaller.
+
+Features
+
+Focus Timer
+-Durasi fokus 10–120 menit (kelipatan 10 menit).
+-Hitung mundur real-time.
+-Pause/Resume session.
+-Poin diberikan berdasarkan durasi fokus × multiplier.
+
+Hardlock Mode (Distraction Prevention)
+-Aplikasi otomatis masuk fullscreen.
+-Mencegah Alt+Tab, minimization, dan perpindahan jendela.
+-Menampilkan overlay peringatan jika user keluar fokus.
+-Penalti poin otomatis saat fokus hilang.
+-Dapat dikonfigurasi via Overview Mode.
+
+Task Management
+-Tambah tugas secara cepat.
+-Tekan Enter untuk menambah tugas.
+-Harus memilih tugas sebelum memulai fokus.
+-Riwayat aktivitas tersimpan otomatis.
+
+Reward System
+-Custom reward dengan cost poin.
+-Redeem reward dengan konfirmasi.
+-Prevent negative points.
+
+Overview Mode (PIN-Protected)
+-Area kontrol orang tua/pengawas:
+-Melihat history sesi fokus.
+-Mengelola rewards.
+-Mengatur multiplier & penalty.
+-Mengganti PIN keamanan.
+-Reset points (opsional).
+
+Theme
+-Dark Mode.
+-Light Mode.
+
+Desain dibuat aman untuk mata (bagian dark mode masih bisa dikembangkan).
+
+Project Structure
+ADHD-App/
+|
+|-> main.py              = Entry point aplikasi
+|-> ui_timer.py          = UI utama: timer, task, reward
+|-> ui_overview.py       = Overview Mode (PIN)
+|-> hardlock.py          = Sistem Fullscreen Lock & Overlay
+|-> data_manager.py      = Load/save data JSON
+|-> themes.py            = Tema Light/Dark
+|-> fokus_data.json      = Storage utama aplikasi
+|-> README.md
+
+Technical Overview
+1. UI Layer (PyQt5)
+UI mengikuti pola modular berbasis QMainWindow, QDialog, dan custom widget.
+
+UI dibangun menggunakan struktur panel kiri–tengah–kanan:
+Left Panel: daftar tugas + input tugas
+Center Panel: timer, tombol kontrol
+Right Panel: reward + tombol overview
+
+2. Timer System
+
+Komponen inti timer:
+self.focus_timer = QTimer()
+self.focus_timer.timeout.connect(self._tick)
+
+
+Fungsi _tick() menangani:
+-pengurangan waktu,
+-update label timer,
+-trigger selesai → membuka hardlock.
+
+3. Hardlock Architecture
+
+Hardlock diimplementasikan menggunakan:
+-showFullScreen()
+-Qt.WindowStaysOnTopHint
+-event filter (WindowDeactivate)
+-overlay semi-transparan
+-safe-call + delayed fullscreen untuk mencegah crash Windows/Qt
+-File hardlock.py menangani seluruh logika tersebut secara terpisah dari UI.
+
+4. Data Storage (JSON)
+
+Semua state disimpan pada:
+fokus_data.json
+
+Data yang disimpan meliputi:
+tasks
+rewards
+points
+history
+settings
+parent PIN
+
+Format JSON dipilih karena ringan, mudah diparsing, dan mudah di-backup.
+
+Installation (In Development)
+1. Install dependencies
+pip install PyQt5
+
+2. Jalankan aplikasi
+python main.py
+
+Build to EXE (Windows)
+Menggunakan PyInstaller:
+
+[pyinstaller --onefile --windowed --add-data "fokus_data.json;." main.py]
+
+Output berada di folder:
+-dist/main.exe
+
+Security Notes
+-Overview Mode dilindungi PIN (default: 1234).
+-Setiap upaya keluar dari fullscreen selama fokus dikenai penalti.
+-Overlay mencegah interaksi dengan desktop saat hardlock aktif.
+
+Known Limitations
+-Perilaku fullscreen dapat bervariasi di beberapa GPU atau multi-monitor.
+-Hardlock membutuhkan delay sinkronisasi untuk menghindari race conditions.
+-JSON storage belum memiliki sistem checksum atau backup otomatis.
+
+Future Improvements
+-Grafik progres harian/weekly.
+-Integrasi AI untuk membuat rekomendasi durasi fokus.
+-Mode kelas (multiple students).
+-Lock-mode tingkat OS (kiosk mode).
+-Statistik produktivitas.
