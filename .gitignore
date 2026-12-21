@@ -1,0 +1,10 @@
+build/
+dist/
+__pycache__/
+*.pyc
+*.log
+fokus_data*.json
+
+# build_windows.ps1 / build_linux.sh menaruh hasil di download/ (sengaja di-commit)
+!download/
+

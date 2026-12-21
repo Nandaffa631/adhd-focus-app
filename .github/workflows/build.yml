@@ -1,0 +1,155 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'download/**'
+      - '**.md'
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Make icon
+        run: python tools/make_icon.py
+      - name: Build
+        run: python -m PyInstaller main.spec --noconfirm --clean
+      - name: Verify exe exists
+        shell: pwsh
+        run: |
+          if (-not (Test-Path dist/Fokus.exe)) { throw 'dist/Fokus.exe tidak ada' }
+          "{0:N1} MB" -f ((Get-Item dist/Fokus.exe).Length / 1MB)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fokus-windows
+          path: dist/Fokus.exe
+          if-no-files-found: error
+
+  build-linux:
+    runs-on: ubuntu-22.04  # glibc lama, jalan di Mint 21+/Ubuntu 22.04+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: System libraries for Qt xcb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1 libegl1 libxkbcommon0 libxkbcommon-x11-0 \
+            libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
+            libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 \
+            libxcb-cursor0 libdbus-1-3 libfontconfig1 libglib2.0-0
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Make icon
+        run: QT_QPA_PLATFORM=offscreen python tools/make_icon.py
+      - name: Build
+        run: python -m PyInstaller main.spec --noconfirm --clean
+      - name: Package
+        run: |
+          set -e
+          test -f dist/Fokus
+          chmod +x dist/Fokus
+          mkdir -p pkg
+          cp dist/Fokus pkg/Fokus
+          cp assets/icon.png pkg/icon.png
+          cat > pkg/Fokus.desktop <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=Fokus
+          Comment=Aplikasi fokus untuk ADHD
+          Exec=Fokus
+          Icon=fokus
+          Terminal=false
+          Categories=Utility;
+          EOF
+          cat > pkg/install.sh <<'EOF'
+          #!/usr/bin/env bash
+          # Pasang Fokus untuk user saat ini (tanpa sudo).
+          set -e
+          cd "$(dirname "$0")"
+          mkdir -p ~/.local/bin ~/.local/share/applications ~/.local/share/icons/hicolor/256x256/apps
+          install -m 755 Fokus ~/.local/bin/Fokus
+          install -m 644 icon.png ~/.local/share/icons/hicolor/256x256/apps/fokus.png
+          sed "s|^Exec=.*|Exec=$HOME/.local/bin/Fokus|" Fokus.desktop > ~/.local/share/applications/Fokus.desktop
+          chmod 644 ~/.local/share/applications/Fokus.desktop
+          update-desktop-database ~/.local/share/applications 2>/dev/null || true
+          echo "Terpasang. Cari 'Fokus' di menu aplikasi, atau jalankan: ~/.local/bin/Fokus"
+          EOF
+          chmod +x pkg/install.sh pkg/Fokus
+          tar -C pkg -czf Fokus-linux-x64.tar.gz Fokus icon.png Fokus.desktop install.sh
+          ls -lh dist/Fokus Fokus-linux-x64.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fokus-linux
+          path: |
+            Fokus-linux-x64.tar.gz
+            dist/Fokus
+          if-no-files-found: error
+
+  publish:
+    needs: [build-windows, build-linux]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: fokus-windows
+          path: art/windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: fokus-linux
+          path: art/linux
+      - name: Place files in download/
+        run: |
+          set -e
+          find art -type f
+          mkdir -p download/windows download/linux
+          cp art/windows/Fokus.exe download/windows/Fokus.exe
+          cp art/linux/Fokus-linux-x64.tar.gz download/linux/Fokus-linux-x64.tar.gz
+          rm -f download/linux/Fokus
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add download
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan."
+          else
+            git commit -m "Update binary download [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Move 'latest' tag
+        run: |
+          git tag -f latest "$GITHUB_SHA"
+          git push -f origin refs/tags/latest
+      - name: Release 'latest'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Fokus (build terbaru)
+          body: Build otomatis dari commit ${{ github.sha }}. Unduh Fokus.exe (Windows) atau Fokus-linux-x64.tar.gz (Linux).
+          target_commitish: main
+          files: |
+            download/windows/Fokus.exe
+            download/linux/Fokus-linux-x64.tar.gz
