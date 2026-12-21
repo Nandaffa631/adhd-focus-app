@@ -5,6 +5,6 @@ __pycache__/
 *.log
 fokus_data*.json
 
-# build_windows.ps1 / build_linux.sh menaruh hasil di download/ (sengaja di-commit)
-!download/
+# hasil build lokal; file siap-unduh cuma ada di GitHub Releases
+download/
 

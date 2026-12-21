@@ -6,18 +6,18 @@ kena penalti, poin bisa ditukar hadiah buatanmu sendiri.
 
 ## Download (tanpa Python)
 
-Siap jalan, tinggal unduh dari folder `download/` di repo ini atau dari halaman [Releases](../../releases/latest).
+Siap jalan, tinggal unduh dari halaman [Releases](https://github.com/Nandaffa631/adhd-focus-app/releases/latest).
 
 **Windows**
-1. Unduh [`download/windows/Fokus.exe`](download/windows/Fokus.exe).
+1. Unduh [**Fokus.exe**](https://github.com/Nandaffa631/adhd-focus-app/releases/latest/download/Fokus.exe).
 2. Klik dua kali. Karena belum ditandatangani, Windows SmartScreen mungkin muncul: klik **More info**, lalu **Run anyway**.
 
 **Linux** (Ubuntu 22.04+, Linux Mint 21+, atau yang setara)
-1. Unduh [`download/linux/Fokus-linux-x64.tar.gz`](download/linux/Fokus-linux-x64.tar.gz).
+1. Unduh [**Fokus-linux-x64.tar.gz**](https://github.com/Nandaffa631/adhd-focus-app/releases/latest/download/Fokus-linux-x64.tar.gz).
 2. Ekstrak: `tar -xzf Fokus-linux-x64.tar.gz`
 3. Jalankan langsung dengan `./Fokus`, atau pasang ke menu aplikasi dengan `./install.sh`.
 
-File di folder `download/` dibuat otomatis oleh GitHub Actions setiap kode berubah.
+File di Releases dibuat otomatis oleh GitHub Actions setiap kode berubah.
 
 ## Fitur
 - Layar fokus ala screensaver dengan 6 suasana: Aurora, Bintang, Napas, Hujan, Ombak, Minimal.
@@ -42,7 +42,8 @@ Butuh Python 3.9+ dan PyQt5 5.15.
 - Windows: `.\build_windows.ps1` (hasil di `dist\Fokus.exe`, salinan di `download\windows\`)
 - Linux: `./build_linux.sh` (harus di mesin Linux, hasil di `download/linux/`)
 - Otomatis: `.github/workflows/build.yml` build kedua versi di GitHub, lalu memperbarui
-  folder `download/` dan release `latest`.
+  release `latest`.
+- Folder `download/` hasil build lokal tidak ikut di-commit.
 
 ## Pintasan di layar fokus
 | Tombol | Fungsi |

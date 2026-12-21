@@ -88,5 +88,5 @@ python main.py
 
 ## Distribusi
 - Tambah build_windows.ps1, tools/make_icon.py (ikon di assets/), main.spec onefile tanpa UPX dan dengan ikon.
-- GitHub Actions (.github/workflows/build.yml) build Windows dan Linux, lalu menaruh hasilnya di download/ dan release 'latest'.
+- GitHub Actions (.github/workflows/build.yml) build Windows dan Linux, lalu menaruh hasilnya di release 'latest' (cuma di Releases, gak di-commit ke repo).
 
